@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiliyona | Class 10 Learning Platform</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">ತಿಳಿಯೋಣ <span>Tiliyona</span></div>
+        <p>Learn • Understand • Improve</p>
+    </header>
+
+    <main>
+
+        <section class="welcome">
+
+            <p class="tagline">ನಿಮ್ಮ ಕಲಿಕೆಗೆ ಹೊಸ ದಾರಿ</p>
+
+            <h1>Welcome to Tiliyona!</h1>
+
+            <h2>ಕಲಿಯೋಣ, ಅರ್ಥಮಾಡಿಕೊಳ್ಳೋಣ, ಮುಂದೆ ಸಾಗೋಣ</h2>
+
+            <p class="description">
+                A digital learning platform designed especially for
+                Class 10 students to understand Science and Mathematics
+                concepts through simple explanations in Kannada and English.
+            </p>
+
+        </section>
+
+        <section class="selection">
+
+            <h2>Start Learning</h2>
+
+            <p>Select your subject to begin your learning journey.</p>
+
+            <form action="/start" method="POST">
+
+                <!-- Class 10 is automatically selected -->
+                <input type="hidden"
+                       name="student_class"
+                       value="10">
+
+                <label for="student_class_display">
+                    Your Class
+                </label>
+
+                <input type="text"
+                       id="student_class_display"
+                       value="Class 10"
+                       readonly
+                       style="width:100%; padding:12px;
+                              margin:10px 0 18px;
+                              box-sizing:border-box;">
+
+                <label for="subject">
+                    Select Your Subject
+                </label>
+
+                <select id="subject"
+                        name="subject"
+                        required>
+
+                    <option value="">Choose your subject</option>
+
+                    <option value="Science">Science</option>
+
+                    <option value="Mathematics">Mathematics</option>
+
+                </select>
+
+                <button type="submit">Continue</button>
+
+            </form>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            {% if selected_class and selected_subject %}
+
+                <div class="success">
+
+                    <h3>Great! ಆಯ್ಕೆ ಯಶಸ್ವಿಯಾಗಿದೆ!</h3>
+
+                    <p>Your class: {{ selected_class }}</p>
+
+                    <p>Your subject: {{ selected_subject }}</p>
+
+                    <p>Chapter selection and learning activities are coming next.</p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <p>Tiliyona | Learn with understanding</p>
+
+        <p>Class 10 • Science and Mathematics</p>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiliyona | Learning Feedback</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .result-card {
+            background: #f3f7f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .feedback {
+            background: #e7f5ec;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .feedback h3 {
+            color: #176b49;
+            margin-bottom: 10px;
+        }
+
+        .next-step {
+            margin-top: 25px;
+        }
+
+        .next-step a {
+            display: inline-block;
+            margin-top: 12px;
+            background: #20845c;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">ತಿಳಿಯೋಣ <span>Tiliyona</span></div>
+    <p>Learn • Understand • Improve</p>
+</header>
+
+<main>
+    <section class="selection">
+
+        <h2>ನಿಮ್ಮ ಕಲಿಕೆಯ ಪ್ರತಿಕ್ರಿಯೆ</h2>
+        <p>Your Learning Feedback</p>
+
+        <div class="result-card">
+            <h3>1. ನಿಮ್ಮ ಆಯ್ಕೆ ಮಾಡಿದ ಉತ್ತರ</h3>
+            <p>{{ selected_answer }}</p>
+        </div>
+
+        <div class="result-card">
+            <h3>2. ನಿಮ್ಮ ಆಯ್ಕೆ ಮಾಡಿದ ಕಾರಣ</h3>
+            <p>{{ selected_reason }}</p>
+        </div>
+
+        <div class="feedback">
+            <h3>{{ feedback_title }}</h3>
+            <p>{{ feedback_message }}</p>
+        </div>
+
+        <div class="result-card">
+            <h3>ಸರಿಯಾದ ಉತ್ತರ</h3>
+            <p>{{ correct_answer }}</p>
+        </div>
+
+        <div class="next-step">
+            <h3>ಕಲಿಕೆಯನ್ನು ಮುಂದುವರಿಸಿ!</h3>
+            <a href="/lesson">Back to Lesson</a>
+        </div>
+
+    </section>
+</main>
+
+<footer>
+    <p>Tiliyona | Learn with understanding</p>
+</footer>
+
+</body>
+</html>

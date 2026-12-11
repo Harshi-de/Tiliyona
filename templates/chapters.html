@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiliyona | Class 10 Chapters</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .chapter-section {
+            margin-top: 25px;
+        }
+
+        .chapter-section h3 {
+            color: #174d3b;
+            margin-bottom: 15px;
+        }
+
+        .chapter-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .chapter-item {
+            display: block;
+            background: #f3f7f5;
+            border: 1px solid #dce8e1;
+            padding: 16px;
+            border-radius: 9px;
+            line-height: 1.6;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.2s;
+        }
+
+        .chapter-item:hover {
+            background: #e7f5ec;
+            border-color: #20845c;
+            transform: translateY(-2px);
+        }
+
+        .chapter-number {
+            color: #20845c;
+            font-weight: bold;
+        }
+
+        .chapter-item p {
+            margin-top: 5px;
+        }
+
+        .click-text {
+            color: #20845c;
+            font-weight: bold;
+        }
+
+        .language-note {
+            margin-top: 20px;
+            color: #596761;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">ತಿಳಿಯೋಣ <span>Tiliyona</span></div>
+    <p>Learn • Understand • Improve</p>
+</header>
+
+<main>
+<section class="selection">
+
+    <h2>ನಿಮ್ಮ ಅಧ್ಯಾಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ</h2>
+    <p>Choose Your Chapter</p>
+
+    <p><strong>Class:</strong> 10</p>
+    <p><strong>Subject:</strong> {{ subject }}</p>
+
+    {% if subject == "Science" %}
+
+    <div class="chapter-section">
+        <h3>ವಿಜ್ಞಾನ (Science)</h3>
+
+        <div class="chapter-list">
+
+            {% set chapters = [
+                "Chemical Reactions and Equations",
+                "Acids, Bases and Salts",
+                "Metals and Non-metals",
+                "Carbon and Its Compounds",
+                "Life Processes",
+                "Control and Coordination",
+                "How Do Organisms Reproduce?",
+                "Heredity",
+                "Light: Reflection and Refraction",
+                "The Human Eye and the Colourful World",
+                "Electricity",
+                "Magnetic Effects of Electric Current",
+                "Our Environment"
+            ] %}
+
+            {% for chapter in chapters %}
+
+            <a href="{{ url_for('lesson_chapter',
+                chapter_number=loop.index,
+                student_class='10',
+                subject='Science') }}"
+               class="chapter-item">
+
+                <span class="chapter-number">
+                    Chapter {{ loop.index }}
+                </span>
+
+                <p>{{ chapter }}</p>
+
+                <p class="click-text">
+                    Click here to start learning →
+                </p>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% elif subject == "Mathematics" %}
+
+    <div class="chapter-section">
+        <h3>ಗಣಿತ (Mathematics)</h3>
+
+        <div class="chapter-list">
+
+            {% set chapters = [
+                "Real Numbers",
+                "Polynomials",
+                "Pair of Linear Equations in Two Variables",
+                "Quadratic Equations",
+                "Arithmetic Progressions",
+                "Triangles",
+                "Coordinate Geometry",
+                "Introduction to Trigonometry",
+                "Some Applications of Trigonometry",
+                "Circles",
+                "Areas Related to Circles",
+                "Surface Areas and Volumes",
+                "Statistics",
+                "Probability"
+            ] %}
+
+            {% for chapter in chapters %}
+
+            <a href="{{ url_for('lesson_chapter',
+                chapter_number=loop.index,
+                student_class='10',
+                subject='Mathematics') }}"
+               class="chapter-item">
+
+                <span class="chapter-number">
+                    Chapter {{ loop.index }}
+                </span>
+
+                <p>{{ chapter }}</p>
+
+                <p class="click-text">
+                    Click here to start learning →
+                </p>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <p class="language-note">
+        Please select Science or Mathematics.
+    </p>
+
+    {% endif %}
+
+    <p class="language-note">
+        ಕಲಿಯೋಣ, ಅರ್ಥಮಾಡಿಕೊಳ್ಳೋಣ, ಮುಂದೆ ಸಾಗೋಣ!
+    </p>
+
+</section>
+</main>
+
+<footer>
+    <p>Tiliyona | Learn with understanding</p>
+    <p>Class 10 • Science and Mathematics</p>
+</footer>
+
+</body>
+</html>

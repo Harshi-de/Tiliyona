@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.db
+*.pyc
+.env
+app_backup.py
+app_before.py
+check_db.py
+clean_old_class8.py
+teacher_backup.html

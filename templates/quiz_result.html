@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result | Tiliyona</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8f5;
+            color: #26352c;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #176b45;
+            color: white;
+            text-align: center;
+            padding: 22px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .score-card, .answer-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .score-card {
+            text-align: center;
+            background: #eaf6ee;
+        }
+
+        .score {
+            font-size: 38px;
+            color: #176b45;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: #168348;
+            font-weight: bold;
+        }
+
+        .wrong {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .explanation {
+            background: #f2f7f3;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        a {
+            display: inline-block;
+            background: #176b45;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ತಿಳಿಯೋಣ | Tiliyona</h1>
+    <h2>ನಿಮ್ಮ ರಸಪ್ರಶ್ನೆಯ ಫಲಿತಾಂಶ</h2>
+</header>
+
+<div class="container">
+
+    <div class="score-card">
+        <h2>Your Score</h2>
+
+        <div class="score">
+            {{ score }} / 10
+        </div>
+
+        <p>
+            {% if score == 10 %}
+                ಅದ್ಭುತ! ಎಲ್ಲಾ ಉತ್ತರಗಳು ಸರಿಯಾಗಿವೆ!
+            {% elif score >= 7 %}
+                ಉತ್ತಮ ಪ್ರಯತ್ನ! ಇನ್ನಷ್ಟು ಅಭ್ಯಾಸ ಮಾಡಿ.
+            {% elif score >= 4 %}
+                ಚೆನ್ನಾಗಿದೆ! ತಪ್ಪಾದ ಉತ್ತರಗಳನ್ನು ಮತ್ತೊಮ್ಮೆ ಕಲಿಯಿರಿ.
+            {% else %}
+                ಚಿಂತಿಸಬೇಡಿ. ಪಾಠವನ್ನು ಮತ್ತೊಮ್ಮೆ ಓದಿ ಪ್ರಯತ್ನಿಸಿ.
+            {% endif %}
+        </p>
+    </div>
+
+    <h2>ನಿಮ್ಮ ಉತ್ತರಗಳ ಪರಿಶೀಲನೆ</h2>
+
+    {% for item in results %}
+
+    <div class="answer-card">
+
+        <h3>Question {{ item.number }}</h3>
+
+        {% if item.is_correct %}
+            <p class="correct">✓ Correct Answer</p>
+        {% else %}
+            <p class="wrong">✗ Incorrect Answer</p>
+        {% endif %}
+
+        <p>Your answer: {{ item.selected }}</p>
+
+        <p>Correct answer: {{ item.correct }}</p>
+
+        <div class="explanation">
+            <strong>ವಿವರಣೆ:</strong>
+            <p>{{ item.explanation }}</p>
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <a href="/quiz">Try Quiz Again</a>
+    <a href="/lesson">Back to Lesson</a>
+
+</div>
+
+</body>
+</html>
