@@ -1766,6 +1766,7 @@ def quiz():
 
 # ---------------- SUBMIT QUIZ ----------------
 
+
 @app.route("/submit-quiz", methods=["POST"])
 def submit_quiz():
     student_name = request.form.get("student_name", "").strip()
@@ -1774,8 +1775,13 @@ def submit_quiz():
     subject = request.form.get("subject", "Science").strip()
     chapter_number = request.form.get("chapter_number", 0, type=int)
 
+    # Check required student details
     if not student_name or not roll_number or not student_class:
         return "Please enter your name, roll number and class.", 400
+
+    # Roll number must contain digits only
+    if not roll_number.isdigit():
+        return "Please enter a valid numeric roll number.", 400
 
     if student_class not in ACTIVE_STUDENT_CLASSES:
         return "Invalid class selected.", 400
@@ -1831,34 +1837,37 @@ def submit_quiz():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
-    cursor.execute("""
-        INSERT INTO quiz_attempts
-        (
+    try:
+        cursor.execute("""
+            INSERT INTO quiz_attempts
+            (
+                student_name,
+                roll_number,
+                student_class,
+                subject,
+                chapter,
+                score,
+                total_questions,
+                answers,
+                submitted_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
             student_name,
             roll_number,
             student_class,
             subject,
-            chapter,
+            chapter_name,
             score,
-            total_questions,
-            answers,
+            len(questions),
+            json.dumps(answers),
             submitted_at
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        student_name,
-        roll_number,
-        student_class,
-        subject,
-        chapter_name,
-        score,
-        len(questions),
-        json.dumps(answers),
-        submitted_at
-    ))
+        ))
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+
+    finally:
+        conn.close()
 
     return render_template(
         "quiz_result.html",
