@@ -1,10 +1,80 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, session, redirect, url_for
+from functools import wraps
+import os
+from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 import json
 from datetime import datetime
 
+# Load environment variables from a local .env file (if one exists).
+# Variables already set on the server (for example on Render) are NOT
+# overwritten, so the Render dashboard values always win.
+load_dotenv()
+
+# Create Flask application
 app = Flask(__name__)
-DATABASE = "tiliyona.db"
+
+# Database file. It is created next to app.py. On Render you can point it to
+# a persistent disk by setting a DATABASE_PATH environment variable.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.getenv("DATABASE_PATH", os.path.join(BASE_DIR, "tiliyona.db"))
+
+# Classes that students can currently use. Class 8 content is kept in this
+# file, but it is switched off. To switch it back on, change to ["8", "10"].
+ACTIVE_STUDENT_CLASSES = ["10"]
+
+# Secret key for sessions
+app.secret_key = os.getenv(
+    "SECRET_KEY",
+    "tiliyona_local_development_key_2026"
+)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+# Teacher login protection
+def teacher_required(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not session.get("teacher_logged_in"):
+            return redirect(url_for("teacher_login"))
+        return func(*args, **kwargs)
+    return wrapper
+
+@app.route("/teacher-login", methods=["GET", "POST"])
+def teacher_login():
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        conn = sqlite3.connect(DATABASE)
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT password_hash FROM teachers WHERE username = ?",
+            (username,)
+        )
+
+        teacher = cursor.fetchone()
+        conn.close()
+
+        if teacher and check_password_hash(teacher[0], password):
+            session["teacher_logged_in"] = username
+            return redirect(url_for("teacher"))
+
+        error = "Invalid username or password."
+
+    return render_template("teacher_login.html", error=error)
+
+
+# ---------------- TEACHER LOGOUT ----------------
+
+@app.route("/teacher-logout", methods=["GET", "POST"])
+def teacher_logout():
+    session.clear()
+    return redirect(url_for("teacher_login"))
 
 
 # ---------------- CLASS 8 CHAPTERS ----------------
@@ -1457,7 +1527,9 @@ def create_database():
             score INTEGER,
             total_questions INTEGER,
             answers TEXT,
-            submitted_at TEXT
+            submitted_at TEXT,
+            student_name TEXT,
+            roll_number TEXT
         )
     """)
 
@@ -1477,6 +1549,78 @@ def create_database():
     conn.close()
 
 
+def create_teachers_table():
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS teachers (
+            username TEXT PRIMARY KEY,
+            password_hash TEXT NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+def seed_teachers():
+    """
+    Create or update teacher accounts from the TEACHER_ACCOUNTS environment
+    variable. Format (one account per comma, username and password
+    separated by a colon):
+
+        TEACHER_ACCOUNTS=teacher1:Password1,teacher2:Password2
+
+    Passwords are stored only as secure hashes. Because this runs every time
+    the app starts, the accounts are re-created automatically after Render
+    restarts or redeploys.
+    """
+    accounts_text = os.getenv("TEACHER_ACCOUNTS", "").strip()
+
+    if not accounts_text:
+        print("WARNING: TEACHER_ACCOUNTS is not set. "
+              "Teachers already in the database can still log in, "
+              "but no new teacher accounts were created.")
+        return
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    for entry in accounts_text.split(","):
+        entry = entry.strip()
+
+        if not entry:
+            continue
+
+        username, separator, password = entry.partition(":")
+        username = username.strip()
+
+        if not separator or not username or not password:
+            print("WARNING: Skipped an invalid TEACHER_ACCOUNTS entry. "
+                  "Use the format username:password")
+            continue
+
+        cursor.execute(
+            "INSERT OR REPLACE INTO teachers (username, password_hash) "
+            "VALUES (?, ?)",
+            (username, generate_password_hash(password))
+        )
+
+    conn.commit()
+    conn.close()
+
+
+def initialize_database():
+    create_database()
+    create_teachers_table()
+    seed_teachers()
+
+
+# Runs when the file is loaded, so it also runs under "gunicorn app:app".
+initialize_database()
+
+
 # ---------------- HOME PAGE ----------------
 
 @app.route("/")
@@ -1493,6 +1637,9 @@ def start():
 
     if not student_class or not subject:
         return render_template("index.html")
+
+    if student_class not in ACTIVE_STUDENT_CLASSES:
+        return "This class is not available yet.", 400
 
     if student_class == "10" and subject not in CLASS10_CHAPTERS:
         return "Invalid subject selected.", 400
@@ -1511,8 +1658,11 @@ def start():
 
 @app.route("/lesson/<int:chapter_number>")
 def lesson_chapter(chapter_number):
-    student_class = request.args.get("student_class", "8")
+    student_class = request.args.get("student_class", "10")
     subject = request.args.get("subject", "Science")
+
+    if student_class not in ACTIVE_STUDENT_CLASSES:
+        return "This class is not available yet.", 400
 
     if student_class == "10":
         if subject not in CLASS10_CHAPTERS:
@@ -1560,7 +1710,8 @@ def get_quiz_questions(student_class, subject, chapter_number):
     if student_class == "10":
         return CLASS10_QUIZZES.get(subject, {}).get(chapter_number)
 
-    if student_class == "8" and subject == "Science":
+    if (student_class == "8" and subject == "Science"
+            and "8" in ACTIVE_STUDENT_CLASSES):
         return QUIZZES.get(chapter_number)
 
     return None
@@ -1570,7 +1721,8 @@ def get_chapter_title(student_class, subject, chapter_number):
     if student_class == "10":
         return CLASS10_CHAPTERS.get(subject, {}).get(chapter_number)
 
-    if student_class == "8" and subject == "Science":
+    if (student_class == "8" and subject == "Science"
+            and "8" in ACTIVE_STUDENT_CLASSES):
         return CHAPTERS.get(chapter_number)
 
     return None
@@ -1580,8 +1732,8 @@ def get_chapter_title(student_class, subject, chapter_number):
 
 @app.route("/quiz")
 def quiz():
-    chapter_number = request.args.get("chapter", 4, type=int)
-    student_class = request.args.get("student_class", "8")
+    chapter_number = request.args.get("chapter", 1, type=int)
+    student_class = request.args.get("student_class", "10")
     subject = request.args.get("subject", "Science")
 
     questions = get_quiz_questions(
@@ -1625,7 +1777,7 @@ def submit_quiz():
     if not student_name or not roll_number or not student_class:
         return "Please enter your name, roll number and class.", 400
 
-    if student_class not in ["8", "10"]:
+    if student_class not in ACTIVE_STUDENT_CLASSES:
         return "Invalid class selected.", 400
 
     questions = get_quiz_questions(
@@ -1805,6 +1957,7 @@ def check_answer():
 # ---------------- TEACHER DASHBOARD ----------------
 
 @app.route("/teacher")
+@teacher_required
 def teacher():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
@@ -1869,7 +2022,6 @@ def teacher():
     total_quiz_correct_answers = sum(
         (row[5] or 0) for row in quiz_rows
     )
-    print("DEBUG TOTAL CORRECT ANSWERS:", total_quiz_correct_answers)
 
     total_score = 0
     total_possible_score = 0
@@ -2005,6 +2157,10 @@ def teacher():
             "chapter": chapter,
             "score": score or 0,
             "total_questions": total_questions or 0,
+            "percentage": (
+                round(((score or 0) / total_questions) * 100, 2)
+                if total_questions else 0
+            ),
             "submitted_at": submitted_at
         })
 
@@ -2066,6 +2222,4 @@ def teacher():
 # ---------------- RUN APPLICATION ----------------
 
 if __name__ == "__main__":
-    create_database()
     app.run(debug=True)
-
